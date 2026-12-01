@@ -15,7 +15,15 @@ func main() {
 	}
 
 	mux.Handle("/app/", http.StripPrefix("/app/", http.FileServer(http.Dir(filePathRoot))))
+	mux.HandleFunc("/healthz", healthzHandler)
 
 	log.Printf("Serving on port: %s\n", port)
 	log.Fatal(s.ListenAndServe())
+}
+
+func healthzHandler(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+	w.Header().Set("Content-Type", "text/plain")
+	w.Header().Set("charset", "utf-8")
+	w.Write([]byte("OK"))
 }
