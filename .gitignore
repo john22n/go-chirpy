@@ -1,0 +1,24 @@
+# Compiled binaries and shared libraries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Your compiled executable (replace "myapp" with your folder/project name)
+/myapp
+
+# Common build output folders
+/bin/
+/dist/
+
+# Test binaries and coverage files
+*.test
+*.out
+*.coverprofile
+coverage.*
+
+# Local Go workspace files
+go.work
+go.work.sum
+
