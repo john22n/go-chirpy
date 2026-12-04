@@ -25,8 +25,9 @@ func main() {
 
 	mux.Handle("/app/", http.StripPrefix("/app/", apiCfg.middlewareMetricsInc(http.FileServer(http.Dir(filePathRoot)))))
 	mux.HandleFunc("GET /api/healthz", healthzHandler)
-	mux.HandleFunc("GET /api/metrics", apiCfg.logHits)
-	mux.HandleFunc("POST /api/reset", apiCfg.resetHits)
+	mux.HandleFunc("GET /admin/metrics", apiCfg.logHits)
+	mux.HandleFunc("POST /admin/reset", apiCfg.resetHits)
+	mux.HandleFunc("POST /api/validate_chirp", validateJSONHandler)
 
 	log.Printf("Serving on port: %s\n", port)
 	log.Fatal(s.ListenAndServe())

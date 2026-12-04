@@ -1,8 +1,8 @@
 package main
 
 import (
+	"fmt"
 	"net/http"
-	"strconv"
 )
 
 func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
@@ -13,5 +13,15 @@ func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
 }
 
 func (cfg *apiConfig) logHits(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Hits: " + strconv.FormatInt(int64(cfg.fileserverHits.Load()), 10) + "\n"))
+	hits := int64(cfg.fileserverHits.Load())
+	html := fmt.Sprintf(`
+		<html>
+		<body>
+		<h1>Welcome, Chirpy Admin</h1>
+		<p>Chirpy has been visited %d times!</p>
+		</body>
+		</html>`, hits)
+
+	w.Header().Set("Content-Type", "text/html")
+	w.Write([]byte(html))
 }
