@@ -7,7 +7,7 @@ import (
 	"net/http"
 )
 
-func respondWithError(w http.ResponseWriter, code int, msg string, err error) error {
+func respondWithError(w http.ResponseWriter, code int, msg string, err error) {
 	if err != nil {
 		log.Println(err)
 	}
@@ -20,7 +20,6 @@ func respondWithError(w http.ResponseWriter, code int, msg string, err error) er
 	respondWithJSON(w, code, errorResponse{
 		Error: msg,
 	})
-	return respondWithJSON(w, code, map[string]string{"error": msg})
 }
 
 func respondWithJSON(w http.ResponseWriter, code int, payload interface{}) error {

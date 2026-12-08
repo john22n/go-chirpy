@@ -8,3 +8,6 @@ migrate-down:
 
 psql:
     psql $GOOSE_DBSTRING
+
+gen:
+    sqlc generate
