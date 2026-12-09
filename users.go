@@ -5,12 +5,16 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/john22n/go-chirpy/internal/auth"
+	"github.com/john22n/go-chirpy/internal/database"
+
 	"github.com/google/uuid"
 )
 
 func (cfg *apiConfig) userHandler(w http.ResponseWriter, r *http.Request) {
 	type requestBody struct {
-		Email string `json:"email"`
+		Password string `json:"password"`
+		Email    string `json:"email"`
 	}
 	type responseBody struct {
 		ID        uuid.UUID `json:"id"`
@@ -27,7 +31,15 @@ func (cfg *apiConfig) userHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := cfg.database.CreateUser(r.Context(), params.Email)
+	hashedPassword, err := auth.HashPassword(params.Password)
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "error hashing password", err)
+	}
+
+	user, err := cfg.database.CreateUser(r.Context(), database.CreateUserParams{
+		Email:          params.Email,
+		HashedPassword: hashedPassword,
+	})
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "error creating user", err)
 		return
