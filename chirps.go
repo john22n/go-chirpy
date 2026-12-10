@@ -5,10 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/john22n/go-chirpy/internal/auth"
 	"github.com/john22n/go-chirpy/internal/database"
 )
 
@@ -34,6 +36,18 @@ func (cfg *apiConfig) chirpsHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	token, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "token missing", err)
+		return
+	}
+
+	userID, err := auth.ValidateJWT(token, os.Getenv("SECRET"))
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "user not authorized to create chirp", err)
+		return
+	}
+
 	cleaned, err := validateChirp(params.Body)
 	if err != nil {
 		respondWithError(w, http.StatusBadRequest, err.Error(), err)
@@ -42,12 +56,13 @@ func (cfg *apiConfig) chirpsHandler(w http.ResponseWriter, r *http.Request) {
 
 	chirp, err := cfg.database.CreateChrip(r.Context(), database.CreateChripParams{
 		Body:   cleaned,
-		UserID: params.UserID,
+		UserID: userID,
 	})
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "error creating chrip", err)
 		return
 	}
+
 	respondWithJSON(w, http.StatusCreated, responseBody{
 		ID:        chirp.ID,
 		CreatedAt: chirp.CreatedAt,

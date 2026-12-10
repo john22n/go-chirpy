@@ -1,6 +1,9 @@
 package auth
 
 import (
+	"fmt"
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -40,4 +43,16 @@ func ValidateJWT(tokenString, tokenSecret string) (uuid.UUID, error) {
 	}
 
 	return parsedUUID, nil
+}
+
+func GetBearerToken(headers http.Header) (string, error) {
+	authHeader := headers.Get("Authorization")
+	authSlice := strings.Split(authHeader, " ")
+	authorization := authSlice[1]
+
+	if authorization == "" {
+		return "", fmt.Errorf("error getting auth token")
+	}
+
+	return authorization, nil
 }
