@@ -1,49 +1,43 @@
 package auth
 
 import (
-	"fmt"
 	"time"
-	"uuid"
 
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 )
 
 func MakeJWT(userID uuid.UUID, tokenSecret string, expiresIn time.Duration) (string, error) {
-	mySigningKey := []byte("AllYourBase")
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
+		Issuer:    "chirpy-access",
+		IssuedAt:  jwt.NewNumericDate(time.Now()),
+		ExpiresAt: jwt.NewNumericDate(time.Now().Add(expiresIn)),
+		Subject:   userID.String(),
+	})
 
-	type MyCustomClaims struct {
-		Foo string `json:"foo"`
-		jwt.RegisteredClaims
+	ss, err := token.SignedString([]byte(tokenSecret))
+	return ss, err
+}
+
+func ValidateJWT(tokenString, tokenSecret string) (uuid.UUID, error) {
+	var claims jwt.RegisteredClaims
+
+	token, err := jwt.ParseWithClaims(tokenString, &claims, func(token *jwt.Token) (any, error) {
+		return []byte(tokenSecret), nil
+	})
+	if err != nil {
+		return uuid.UUID{}, err
 	}
 
-	// Create claims with multiple fields populated
-	claims := MyCustomClaims{
-		"bar",
-		jwt.RegisteredClaims{
-			// A usual scenario is to set the expiration time relative to the current time
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
-			IssuedAt:  jwt.NewNumericDate(time.Now()),
-			NotBefore: jwt.NewNumericDate(time.Now()),
-			Issuer:    "test",
-			Subject:   "somebody",
-			ID:        "1",
-			Audience:  []string{"somebody_else"},
-		},
+	ss, err := token.Claims.GetSubject()
+	if err != nil {
+		return uuid.UUID{}, err
 	}
 
-	fmt.Printf("foo: %v\n", claims.Foo)
-
-	// Create claims while leaving out some of the optional fields
-	claims = MyCustomClaims{
-		"bar",
-		jwt.RegisteredClaims{
-			// Also fixed dates can be used for the NumericDate
-			ExpiresAt: jwt.NewNumericDate(time.Unix(1516239022, 0)),
-			Issuer:    "test",
-		},
+	parsedUUID, err := uuid.Parse(ss)
+	if err != nil {
+		return uuid.UUID{}, err
 	}
 
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	ss, err := token.SignedString(mySigningKey)
-	fmt.Println(ss, err)
+	return parsedUUID, nil
 }
