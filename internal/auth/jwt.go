@@ -48,8 +48,10 @@ func ValidateJWT(tokenString, tokenSecret string) (uuid.UUID, error) {
 func GetBearerToken(headers http.Header) (string, error) {
 	authHeader := headers.Get("Authorization")
 	authSlice := strings.Split(authHeader, " ")
+	if len(authSlice) != 2 || authSlice[0] != "Bearer" {
+		return "", fmt.Errorf("error getting auth token")
+	}
 	authorization := authSlice[1]
-
 	if authorization == "" {
 		return "", fmt.Errorf("error getting auth token")
 	}
