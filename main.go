@@ -18,6 +18,7 @@ type apiConfig struct {
 	database       *database.Queries
 	platform       string
 	Secret         string
+	PolkaKey       string
 }
 
 func main() {
@@ -46,6 +47,7 @@ func main() {
 		database:       dbQueries,
 		platform:       platform,
 		Secret:         os.Getenv("SECRET"),
+		PolkaKey:       os.Getenv("POLKA_KEY"),
 	}
 
 	mux.Handle("/app/", http.StripPrefix("/app/", apiCfg.middlewareMetricsInc(http.FileServer(http.Dir(filePathRoot)))))
