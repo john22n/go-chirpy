@@ -5,10 +5,11 @@ INSERT INTO
     created_at,
     updated_at,
     email,
-    hashed_password
+    hashed_password,
+    is_chirpy_red
   )
 VALUES
-  (uuidv7(), NOW(), NOW(), $1, $2)
+  (uuidv7(), NOW(), NOW(), $1, $2, false)
 RETURNING
   *;
 
@@ -18,7 +19,8 @@ SELECT
   created_at,
   updated_at,
   email,
-  hashed_password
+  hashed_password,
+  is_chirpy_red
 FROM
   users
 WHERE
@@ -32,5 +34,14 @@ SET
   updated_at = NOW()
 WHERE
   id = $3
+RETURNING
+  *;
+
+-- name: UpdateChirpyRed :one
+update users
+SET
+  is_chirpy_red = true
+WHERE
+  id = $1
 RETURNING
   *;
