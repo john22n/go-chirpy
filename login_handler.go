@@ -38,6 +38,7 @@ func (cfg *apiConfig) loginHandler(w http.ResponseWriter, r *http.Request) {
 	user, err := cfg.database.GetUser(r.Context(), params.Email)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "error getting user", err)
+		return
 	}
 
 	isValidPassword, err := auth.CheckPasswordHash(params.Password, user.HashedPassword)
@@ -46,7 +47,7 @@ func (cfg *apiConfig) loginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	usedExpiredTime := time.Hour
+	usedExpiredTime := 30 * 24 * time.Hour
 	generatedToken, err := auth.MakeJWT(user.ID, cfg.Secret, usedExpiredTime)
 	if err != nil {
 		respondWithError(w, http.StatusUnauthorized, "error generating token", err)
@@ -61,6 +62,7 @@ func (cfg *apiConfig) loginHandler(w http.ResponseWriter, r *http.Request) {
 	})
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "error generating refresh token", err)
+		return
 	}
 
 	respondWithJSON(w, http.StatusOK, responseBody{

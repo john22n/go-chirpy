@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"sort"
 	"strings"
 	"time"
 
@@ -100,7 +101,23 @@ func getCleanedBody(body string, badWords map[string]struct{}) string {
 }
 
 func (cfg *apiConfig) getAllChirpsHandler(w http.ResponseWriter, r *http.Request) {
-	allChirps, err := cfg.database.GetAllChirps(r.Context())
+	authorIDString := r.URL.Query().Get("author_id")
+	sortBy := r.URL.Query().Get("sort")
+
+	var allChirps []database.Chirp
+	var err error
+	if authorIDString != "" {
+		var authorID uuid.UUID
+		authorID, err = uuid.Parse(authorIDString)
+		if err != nil {
+			respondWithError(w, http.StatusBadRequest, "error parsing author_id", err)
+			return
+		}
+		allChirps, err = cfg.database.GetChirpsByAuthor(r.Context(), authorID)
+	} else {
+		allChirps, err = cfg.database.GetAllChirps(r.Context())
+	}
+
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "error getting all chirps", err)
 		return
@@ -119,6 +136,12 @@ func (cfg *apiConfig) getAllChirpsHandler(w http.ResponseWriter, r *http.Request
 			})
 	}
 
+	if sortBy == "desc" {
+		sort.Slice(returnedChirps, func(i, j int) bool {
+			return returnedChirps[i].CreatedAt.After(returnedChirps[j].CreatedAt)
+		})
+	}
+
 	respondWithJSON(w, http.StatusOK, returnedChirps)
 }
 
@@ -127,7 +150,7 @@ func (cfg *apiConfig) getChirp(w http.ResponseWriter, r *http.Request) {
 
 	userIDParam, err := uuid.Parse(chirpIDstr)
 	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, "error parsing chirpID", err)
+		respondWithError(w, http.StatusBadRequest, "error parsing chirpID", err)
 		return
 	}
 

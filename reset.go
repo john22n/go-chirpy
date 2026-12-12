@@ -6,6 +6,7 @@ func (cfg *apiConfig) resetHits(w http.ResponseWriter, r *http.Request) {
 	if cfg.platform != "dev" {
 		w.WriteHeader(http.StatusForbidden)
 		w.Write([]byte("Reset is only allowed in dev"))
+		return
 	}
 
 	cfg.fileserverHits.Store(0)

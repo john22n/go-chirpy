@@ -35,6 +35,7 @@ func (cfg *apiConfig) userHandler(w http.ResponseWriter, r *http.Request) {
 	hashedPassword, err := auth.HashPassword(params.Password)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "error hashing password", err)
+		return
 	}
 
 	user, err := cfg.database.CreateUser(r.Context(), database.CreateUserParams{

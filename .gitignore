@@ -5,8 +5,9 @@
 *.so
 *.dylib
 
-# Your compiled executable (replace "myapp" with your folder/project name)
-/myapp
+# Chirpy executables
+/go-chirpy
+/out
 
 # Common build output folders
 /bin/
