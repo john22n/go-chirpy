@@ -15,6 +15,18 @@ I built it while working through the [Boot.dev](https://www.boot.dev) "Learn HTT
 
 See [docs/api.md](docs/api.md) for every endpoint, with request and response examples.
 
+## Why two kinds of tokens?
+
+Chirpy can [verify a signed access token](internal/auth/jwt.go) without looking
+up a session in PostgreSQL on every request. The tradeoff is that revoking a
+refresh token doesn't invalidate an access token the server already issued.
+That token can still work until its one-hour lifetime ends.
+
+When a client [requests a new access token](handle_refresh.go), the
+[database query](sql/queries/refresh_tokens.sql) checks both the expiration and
+revocation timestamps. Revocation stops the next refresh even if the client
+kept a copy of the refresh token.
+
 ## Requirements
 
 - Go 1.27.2 or newer
@@ -69,6 +81,12 @@ curl 'http://localhost:8080/api/chirps?author_id=50746277-23c6-4d85-a890-564c004
 ```
 
 ## Development
+
+Run `go test ./...` without a database or `.env` file. The
+[API tests](chirps_test.go) cover malformed author IDs, whole-word filtering
+and the 140-byte limit with multibyte text. The [auth tests](internal/auth/)
+cover token and password handling. [CI](.github/workflows/ci.yml) runs both
+suites on pushes and pull requests.
 
 | Command | What it does |
 | --- | --- |
